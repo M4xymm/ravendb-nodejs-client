@@ -119,7 +119,7 @@ export abstract class RavenTestDriver {
             });
 
             try {
-                const url = await wrapWithTimeout(result, 10_000);
+                const url = await wrapWithTimeout(result, 5_000);
                 // eslint-disable-next-line no-console
                 console.log("DEBUG: RavenDB server URL", url);
                 return url;
