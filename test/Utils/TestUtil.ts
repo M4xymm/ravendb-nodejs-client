@@ -464,7 +464,6 @@ export class ClusterTestContext extends RavenTestDriver implements IDisposable {
 
     public async createRaftCluster(numberOfNodes: number, customSettings: Record<string, string> = {}) {
         const cluster = new ClusterController();
-        cluster.nodes = [];
 
         customSettings = {
             "Cluster.ElectionTimeoutInMs": "3000",
@@ -476,7 +475,7 @@ export class ClusterTestContext extends RavenTestDriver implements IDisposable {
         const leaderIndex = 0;
         const leaderNodeTag = allowedNodeTags[leaderIndex];
 
-        for (let i = 0 ; i < numberOfNodes; i++) {
+        cluster.nodes = await Promise.all(Array.from({ length: numberOfNodes }, async (_, i) => {
             let process: ChildProcess;
             const store = await this._runServerInternal(new TestCloudServiceLocator(customSettings), p => process = p, null);
 
@@ -487,8 +486,8 @@ export class ClusterTestContext extends RavenTestDriver implements IDisposable {
             clusterNode.nodeTag = allowedNodeTags[i];
             clusterNode.leader = i === leaderIndex;
 
-            cluster.nodes.push(clusterNode);
-        }
+            return clusterNode;
+        }));
 
         await cluster.executeJsScript(leaderNodeTag, "server.ServerStore.EnsureNotPassiveAsync(null, \"" + leaderNodeTag + "\").Wait();");
 
