@@ -17,7 +17,43 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Use Node.js 24.x
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24.x
+        cache: npm
+
+    - run: npm ci
+
+    - name: Run Linter
+      run: npm run lint
+
+    - name: Check exports
+      run: npm run check-exports
+
+    - name: Build
+      run: npm pack
+
+    - name: Check imports CommonJS
+      run: node scripts/checkImports.cjs
+
+    - name: Check imports ESM
+      run: node scripts/checkImports.mjs
+
+    - name: Check imports
+      run: npm run check-imports
+
   build:
     runs-on: ubuntu-latest
 
@@ -36,6 +72,7 @@ jobs:
       matrix:
         node-version: [22.x, 24.x, 26.x]
         serverVersion: ["6.2", "7.1", "7.2"]
+        shard: [1, 2, 3]
       fail-fast: false
 
     steps:
@@ -45,6 +82,7 @@ jobs:
       uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
+        cache: npm
 
     - name: Download RavenDB Server
       run: |
@@ -68,25 +106,7 @@ jobs:
     - name: Extract RavenDB Server
       run: tar xjf RavenDB.tar.bz2
 
-    - run: npm ci
-
-    - name: Run Linter
-      run: npm run lint
-
-    - name: Check exports
-      run: npm run check-exports
+    - run: npm ci --ignore-scripts
 
     - name: Run Tests
-      run: npm run test
-
-    - name: Build
-      run: npm pack
-
-    - name: Check imports CommonJS
-      run: node scripts/checkImports.cjs
-
-    - name: Check imports ESM
-      run: node scripts/checkImports.mjs
-
-    - name: Check imports
-      run: npm run check-imports
+      run: npx mocha $(node scripts/testShard.mjs ${{ matrix.shard }}/3)
