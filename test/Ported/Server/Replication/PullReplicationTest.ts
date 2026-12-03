@@ -159,7 +159,7 @@ import { delay } from "../../../../src/Utility/PromiseUtil.js";
                     await session.saveChanges();
                 }
 
-                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "foo/bar2", 8_000, User))
+                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "foo/bar2", 3_000, User))
                     .isNull();
             } finally {
                 hub.dispose();
@@ -260,7 +260,7 @@ import { delay } from "../../../../src/Utility/PromiseUtil.js";
                         await main.saveChanges();
                     }
 
-                    assertThat(await replication.waitForDocumentToReplicate<User>(sink, "hub1/2", timeout, User))
+                    assertThat(await replication.waitForDocumentToReplicate<User>(sink, "hub1/2", 3_000, User))
                         .isNull();
 
                     {
@@ -388,7 +388,7 @@ import { delay } from "../../../../src/Utility/PromiseUtil.js";
                     await main.saveChanges();
                 }
 
-                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "hub/2", timeout, User))
+                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "hub/2", 3_000, User))
                     .isNull();
 
                 pull.disabled = false;
@@ -452,7 +452,7 @@ import { delay } from "../../../../src/Utility/PromiseUtil.js";
                     await main.saveChanges();
                 }
 
-                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "users/2", timeout, User))
+                assertThat(await replication.waitForDocumentToReplicate<User>(sink, "users/2", 3_000, User))
                     .isNull();
 
                 pullDefinition.disabled = false;
