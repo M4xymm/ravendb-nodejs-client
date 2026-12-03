@@ -12,6 +12,10 @@ on:
     - cron: '0 10 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   # Boots the client in real workerd across the bundlers used to deploy to
   # Cloudflare, and asserts it loads (guards the RDBC-1083 load/interop family).
